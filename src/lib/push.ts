@@ -17,7 +17,11 @@ export function pushSupported(): boolean {
 
 export async function isPushEnabled(): Promise<boolean> {
   if (!pushSupported()) return false
-  const reg = await navigator.serviceWorker.ready
+  // Use getRegistration() rather than `serviceWorker.ready`: `.ready` never
+  // resolves when no SW is registered (e.g. `vite dev`, where the PWA plugin
+  // skips SW registration), which would hang any caller awaiting it.
+  const reg = await navigator.serviceWorker.getRegistration()
+  if (!reg) return false
   const sub = await reg.pushManager.getSubscription()
   return !!sub
 }
@@ -28,6 +32,12 @@ export async function enablePush(): Promise<{ ok: boolean; reason?: string }> {
 
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return { ok: false, reason: 'Notification permission was denied.' }
+
+  // Bail before awaiting `.ready` if no SW is registered — `.ready` would hang
+  // forever (e.g. in `vite dev`). Push needs a real service worker, so this is
+  // only available in a production/preview build.
+  if (!(await navigator.serviceWorker.getRegistration()))
+    return { ok: false, reason: 'No active service worker — notifications need a production build.' }
 
   const reg = await navigator.serviceWorker.ready
   const sub =
@@ -52,7 +62,8 @@ export async function enablePush(): Promise<{ ok: boolean; reason?: string }> {
 
 export async function disablePush(): Promise<void> {
   if (!pushSupported()) return
-  const reg = await navigator.serviceWorker.ready
+  const reg = await navigator.serviceWorker.getRegistration()
+  if (!reg) return
   const sub = await reg.pushManager.getSubscription()
   if (sub) {
     await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)

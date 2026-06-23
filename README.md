@@ -63,6 +63,27 @@ npm run preview    # preview the production build locally
 
 That's the whole $0 stack: static host (free) + Supabase (free).
 
+## Sign in with Google (optional)
+
+The **Continue with Google** button uses Supabase's Google OAuth provider. The frontend
+needs no extra config (no `.env` changes) — set it up in the dashboards:
+
+1. **Google Cloud Console** → create/select a project → **APIs & Services → OAuth consent
+   screen** (configure once; while in "Testing" add your Google account as a test user).
+2. **APIs & Services → Credentials → Create credentials → OAuth client ID** → type
+   **Web application**.
+3. Under **Authorized redirect URIs**, add your Supabase callback:
+   `https://<PROJECT_REF>.supabase.co/auth/v1/callback`
+   (Supabase shows this exact URL on the provider page in step 5.)
+4. Copy the **Client ID** and **Client secret**.
+5. **Supabase dashboard → Authentication → Providers → Google** → toggle on, paste the
+   Client ID + secret → **Save**.
+6. **Supabase → Authentication → URL Configuration** → set **Site URL** and add your app
+   origins to **Redirect URLs** (e.g. `http://localhost:5173` for dev and your deployed URL).
+
+Then click **Continue with Google** — you bounce to Google and back, signed in. The
+session is picked up automatically (the client has `detectSessionInUrl` enabled).
+
 ## Push notifications (optional, also free)
 
 The client subscription UI is built ([src/lib/push.ts](src/lib/push.ts), Settings page).
