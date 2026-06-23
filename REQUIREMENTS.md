@@ -61,7 +61,7 @@ screen (PWA), with no recurring hosting bill.
 |---|---|
 | **Cost** | $0/month — static hosting free tier + Supabase free tier. No paid services. |
 | **Mobile-first** | Designed for phone screens; installable PWA, works offline for viewing. |
-| **Auth & privacy** | Each user sees only their own data. Enforced server-side via Row-Level Security. |
+| **Auth & privacy** | Sign-in via email/password, magic link, or **Google OAuth**. Each user sees only their own data, enforced server-side via Row-Level Security. |
 | **Performance** | Inventory/expiry queries indexed by `(user_id, expiry_date)`. |
 | **Offline** | Service worker caches the app shell; last-loaded data viewable offline. |
 | **Notifications** | **Committed for v1:** Web Push expiry reminders — a daily scheduled job pushes to the user's phone for items expiring soon. |
